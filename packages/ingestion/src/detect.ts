@@ -1,25 +1,6 @@
-/** Source kinds that can be uploaded as files in the MVP (FR-SRC-01). */
-export type FileKind = "pdf" | "docx" | "markdown" | "text";
+import type { FileKind } from "@lp/shared";
 
-export const FILE_KINDS: Record<FileKind, { mime: string; extensions: string[]; label: string }> = {
-  pdf: { mime: "application/pdf", extensions: [".pdf"], label: "PDF" },
-  docx: {
-    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    extensions: [".docx"],
-    label: "Word document",
-  },
-  markdown: { mime: "text/markdown", extensions: [".md", ".markdown"], label: "Markdown" },
-  text: { mime: "text/plain", extensions: [".txt"], label: "Text" },
-};
-
-/** Maps a file name to a kind by extension, or null if the type is not supported. */
-export function kindFromFileName(name: string): FileKind | null {
-  const lower = name.toLowerCase();
-  for (const [kind, info] of Object.entries(FILE_KINDS) as [FileKind, (typeof FILE_KINDS)[FileKind]][]) {
-    if (info.extensions.some((ext) => lower.endsWith(ext))) return kind;
-  }
-  return null;
-}
+export { FILE_KINDS, kindFromFileName, type FileKind } from "@lp/shared";
 
 /**
  * Checks the file's bytes match its claimed kind (content-type validation, PRD §20.3).

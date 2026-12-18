@@ -18,6 +18,7 @@
   "dependencies": {
     "mammoth": "^1.13.1",
     "node-html-parser": "^9.0.22",
-    "pdfjs-dist": "^6.5.438"
+    "pdfjs-dist": "^6.5.438",
+    "@lp/shared": "workspace:*"
   }
 }

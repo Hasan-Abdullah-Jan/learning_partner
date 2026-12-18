@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { calendarDaysUntil } from "@lp/shared";
+import { calendarDaysUntil, deadlineLabel } from "@lp/shared";
+import { PageShell } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { requireOnboardedProfile } from "@/lib/auth";
@@ -9,24 +10,14 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Today" };
 
-/** PRD §12.3. Days 1–5 skeleton: Spaces list and an honest "what's next" while features land. */
+/** PRD §12.3. Early skeleton: Spaces list and an honest "what's next" while features land. */
 export default function TodayPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <Link href="/today" className="text-sm font-medium text-primary">
-          Learning Partner
-        </Link>
-        <form action="/auth/sign-out" method="post">
-          <Button type="submit" variant="ghost" size="sm">
-            Sign out
-          </Button>
-        </form>
-      </header>
+    <PageShell>
       <Suspense fallback={<TodaySkeleton />}>
         <TodayContent />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }
 
@@ -66,36 +57,42 @@ async function TodayContent() {
       <Card>
         <CardTitle>What&apos;s coming next</CardTitle>
         <CardDescription className="mt-2">
-          Soon you&apos;ll be able to add your notes and papers to a Space, ask questions with cited answers, and
-          practise with checks and reviews. Your recommendations will appear here.
+          Add your notes and papers to a Space and check the key concepts found in them. Asking questions with cited
+          answers, practice and reviews come next; your recommendations will appear here.
         </CardDescription>
       </Card>
 
       <section aria-labelledby="spaces-heading" className="space-y-4">
-        <h2 id="spaces-heading" className="text-lg font-semibold">
-          Your Spaces
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="spaces-heading" className="text-lg font-semibold">
+            Your Spaces
+          </h2>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/spaces/new">New Space</Link>
+          </Button>
+        </div>
         <ul className="grid gap-4 sm:grid-cols-2">
           {spaces.map((space) => {
             const days = space.deadline ? calendarDaysUntil(new Date(space.deadline), profile.timezone) : null;
             return (
               <li key={space.id}>
-                <Card className="h-full space-y-2">
-                  <CardTitle className="text-base">{space.title}</CardTitle>
-                  {space.is_general ? (
-                    <CardDescription>Quick questions that don&apos;t belong to a specific goal.</CardDescription>
-                  ) : (
-                    space.goal &&
-                    !space.goal.startsWith(space.title.replace(/…$/, "")) && (
-                      <CardDescription className="line-clamp-2">{space.goal}</CardDescription>
-                    )
-                  )}
-                  {days !== null && (
-                    <p className="text-sm font-medium">
-                      {days > 1 ? `Deadline in ${days} days` : days === 1 ? "Deadline tomorrow" : days === 0 ? "Deadline today" : "Deadline passed"}
-                    </p>
-                  )}
-                </Card>
+                <Link
+                  href={`/spaces/${space.id}`}
+                  className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Card className="h-full space-y-2 transition-colors hover:border-primary/40">
+                    <CardTitle className="text-base">{space.title}</CardTitle>
+                    {space.is_general ? (
+                      <CardDescription>Quick questions that don&apos;t belong to a specific goal.</CardDescription>
+                    ) : (
+                      space.goal &&
+                      !space.goal.startsWith(space.title.replace(/…$/, "")) && (
+                        <CardDescription className="line-clamp-2">{space.goal}</CardDescription>
+                      )
+                    )}
+                    {days !== null && <p className="text-sm font-medium">{deadlineLabel(days)}</p>}
+                  </Card>
+                </Link>
               </li>
             );
           })}
