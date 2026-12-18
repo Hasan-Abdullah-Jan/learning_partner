@@ -23,8 +23,11 @@ Full setup, including a hosted Supabase project, Google sign-in and Vercel, is i
 
 | Path | What it holds |
 | --- | --- |
-| `apps/web` | Next.js PWA: sign-in, onboarding, Today |
-| `packages/shared` | Zod schemas and pure helpers shared across the app and future workers |
+| `apps/web` | Next.js PWA: sign-in, onboarding, Today, Spaces, uploads, concept review, source reader |
+| `packages/shared` | Zod schemas and pure helpers shared across the app and the worker |
+| `packages/ingestion` | Parsers (PDF, DOCX, Markdown, text) and the heading-aware chunker |
+| `packages/ai` | AI Gateway (routing, fallback, usage), embeddings, concept extraction; golden set and retrieval eval in `evals/` |
+| `workers/` | Queue worker: ingestion and concept jobs |
 | `supabase/` | Migrations, RLS policies, auth email templates, SQL tests |
 | `scripts/test-db.sh` | Applies every migration to fresh databases and runs the RLS gate and SQL tests |
 | `.github/workflows/ci.yml` | Lint, typecheck, unit tests, build, database tests |

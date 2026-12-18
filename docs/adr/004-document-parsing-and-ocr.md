@@ -23,5 +23,11 @@ A layered approach:
 - OCR cost scales with scanned pages only; tracked in `ai_usage`.
 - Tables in text PDFs may be imperfect at first; the ingestion eval on the golden set will tell us.
 
+## Notes from implementation (Days 6–10)
+- Formats without pages (DOCX, Markdown, text, pasted text) store `page_start`/`page_end` as null; citations then point to the passage and its heading.
+- Until per-page OCR lands (P1), a PDF in which every page has too little text is rejected with a plain reason ("looks scanned") instead of being indexed empty. Partly scanned PDFs are indexed from the pages that have text.
+- PDF running headers and footers are removed when the same line (text and rounded font size) repeats on most pages. Including the size keeps a title that shares its words with the running header.
+- Dehyphenation joins a word split across lines unless the hyphenated form appears elsewhere in the document or the prefix is a single capital letter, so "F-statistic" stays intact.
+
 ## Revisit when
 Grounding eval failures are traced to parsing quality, or OCR costs exceed 15% of AI spend.

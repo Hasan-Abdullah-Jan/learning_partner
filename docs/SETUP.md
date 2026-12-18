@@ -21,6 +21,31 @@ pnpm dev                           # http://localhost:3000
 - **Signing in.** Request a magic link on `/sign-in`, then open it from Mailpit at <http://localhost:54324>. Every email sent by the local stack lands there.
 - **Migrations** live in `supabase/migrations/`. `pnpm db:start` applies them; `pnpm db:reset` rebuilds the local database from scratch.
 - **Without Supabase settings** the app still builds and serves the landing page. Sign-in shows a setup notice instead of failing.
+- **Database types.** After changing a migration, run `pnpm db:types` to regenerate `apps/web/lib/database.types.ts` from the local database.
+
+### Background worker
+
+Uploads are processed by the worker in `workers/` ([ADR-003](adr/003-background-jobs.md)): it reads the `ingest` and `concepts` queues, parses and chunks each source, stores embeddings and proposes concepts. Without it, uploads stay at *Queued*.
+
+```bash
+cp workers/.env.example workers/.env.local   # then add the secret key from `pnpm exec supabase status`
+pnpm --filter worker dev                     # or `start`; `drain` processes what is queued and exits
+```
+
+- `SUPABASE_SECRET_KEY` lets the worker read uploaded files from storage. It is server-only: never put it in `apps/web` or in any `NEXT_PUBLIC_` variable.
+- **AI providers.** Set `OPENAI_API_KEY` for embeddings and `ANTHROPIC_API_KEY` for concept extraction (routing in `packages/ai/routing.yaml`, [ADR-002](adr/002-model-routing.md)). Without the Anthropic key, sources still become *Ready* and the Space page says concepts were skipped; you can add concepts by hand.
+- **`AI_EMBED_PROVIDER=local`** swaps in a deterministic hash embedder (`local/hash-v1`) that needs no key or network. It is for local development and CI only: its retrieval quality is far below a real model. Never set it in production.
+- Status changes reach the browser over Supabase Realtime (`public.sources` is in the `supabase_realtime` publication), so the Space page updates without a reload.
+
+### Golden set and retrieval eval
+
+`packages/ai/evals/golden/` holds 5 documents across 3 domains and 60 questions with verbatim evidence ([README](../packages/ai/evals/golden/README.md)). The eval loads them into a rolled-back transaction and reports recall@k, MRR and hit@1/3 for `match_chunks`:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres AI_EMBED_PROVIDER=local pnpm --filter @lp/ai eval:retrieval
+```
+
+Flags: `--k 8` (default), `--json <file>`, and `--gate` to fail below the ADR-005 targets (use it with the real embedding model only). Drop `AI_EMBED_PROVIDER=local` and set `OPENAI_API_KEY` to measure the real embedding model. CI runs it with the local embedder as a report, not a gate.
 
 ### Checks
 
@@ -91,6 +116,10 @@ It drops the databases it creates. CI runs the same steps (`.github/workflows/ci
 
 Preview deployments share the production database until a separate staging project exists. Use test accounts there.
 
+## Worker hosting
+
+The worker is a stateless Node process that needs `DATABASE_URL` (the hosted project's connection string, Project Settings → Database), `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and the AI provider keys. Run `pnpm --filter worker start` on any small always-on container host. Run one instance to start; pgmq visibility timeouts make more instances safe. Do not set `AI_EMBED_PROVIDER` there.
+
 ## Environment variables
 
 | Variable | Where | Purpose |
@@ -100,5 +129,11 @@ Preview deployments share the production database until a separate staging proje
 | `NEXT_PUBLIC_SITE_URL` | web | Origin used in magic-link and OAuth redirects |
 | `AUTH_GOOGLE_ENABLED` | web | `true` shows Google sign-in; set it only after the provider is enabled |
 | `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | local Supabase CLI | Google provider for the local stack |
+| `DATABASE_URL` | worker, evals | Postgres connection for the queue and the eval |
+| `SUPABASE_URL` | worker | Supabase API URL, for storage downloads |
+| `SUPABASE_SECRET_KEY` | worker | Server-only secret key. Never in the web app. |
+| `OPENAI_API_KEY` | worker | Embeddings |
+| `ANTHROPIC_API_KEY` | worker | Concept extraction and, later, the Companion |
+| `AI_EMBED_PROVIDER` | worker, evals | `local` for the offline dev embedder; unset in production |
 
 Never commit `.env.local` or any secret. The repository ignores `.env*` except `.env.example`.
