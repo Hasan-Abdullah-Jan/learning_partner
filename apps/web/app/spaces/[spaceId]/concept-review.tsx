@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useId, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { importanceLevel } from "@lp/shared";
 import { ChoiceGroup, FieldError } from "@/components/form";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   acceptConcepts,
+  addConcept,
   deleteConcepts,
   editConcept,
   mergeConcepts,
@@ -54,13 +55,17 @@ export function ConceptReview({ spaceId, concepts }: { spaceId: string; concepts
 
   if (concepts.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        When a source finishes processing, the key concepts it covers will appear here for you to check.
-      </p>
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          When a source finishes processing, the key concepts it covers will appear here for you to check.
+        </p>
+        <AddConceptForm spaceId={spaceId} />
+      </div>
     );
   }
 
-  const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const toggle = (id: string) =>
+    setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   const selectedConcepts = concepts.filter((c) => selected.includes(c.id));
 
   return (
@@ -158,7 +163,50 @@ export function ConceptReview({ spaceId, concepts }: { spaceId: string; concepts
           />
         ))}
       </ul>
+      <AddConceptForm spaceId={spaceId} />
     </div>
+  );
+}
+
+function AddConceptForm({ spaceId }: { spaceId: string }) {
+  const [state, action, pending] = useActionState<ConceptEditState, FormData>(addConcept.bind(null, spaceId), {
+    status: "idle",
+  });
+  const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === "saved") formRef.current?.reset();
+  }, [state]);
+  return (
+    <details className="rounded-xl border border-border px-4 py-3">
+      <summary className="cursor-pointer text-sm font-medium">Add a concept</summary>
+      <form ref={formRef} action={action} className="mt-4 space-y-3">
+        <div className="space-y-2">
+          <Label htmlFor={`${id}-name`}>Name</Label>
+          <Input id={`${id}-name`} name="name" maxLength={200} aria-describedby={`${id}-name-error`} />
+          <FieldError id={`${id}-name-error`} message={state.fieldErrors?.name} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${id}-definition`}>Definition (optional)</Label>
+          <Textarea id={`${id}-definition`} name="definition" rows={2} maxLength={2000} />
+        </div>
+        <ChoiceGroup
+          name="importance"
+          legend="Importance"
+          options={["core", "supporting"] as const}
+          labels={{ core: "Core idea", supporting: "Supporting detail" }}
+          defaultValue="supporting"
+        />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="examCritical" className="size-4 accent-primary" />
+          Exam-critical
+        </label>
+        <FieldError id={`${id}-error`} message={state.message} />
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Adding…" : "Add concept"}
+        </Button>
+      </form>
+    </details>
   );
 }
 

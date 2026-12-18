@@ -85,42 +85,68 @@ export function SourcesPanel({ spaceId, initialSources }: { spaceId: string; ini
 
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
-      .channel(`sources:${spaceId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "sources",
-          filter: `space_id=eq.${spaceId}`,
-        },
-        (payload) => {
-          if (payload.eventType === "DELETE") {
-            const id = (payload.old as Partial<SourceRow>).id;
-            setSources((list) => list.filter((s) => s.id !== id));
-            return;
-          }
-          const row = payload.new as SourceRow;
-          const previous = sourcesRef.current.find((s) => s.id === row.id);
-          if (previous && previous.status !== row.status) {
-            if (row.status === "ready") setAnnouncement(`${row.title} is ready.`);
-            if (row.status === "failed") setAnnouncement(`${row.title} couldn't be processed.`);
-          }
-          // New concepts to review: reload the server-rendered concept list.
-          if (previous && previous.concepts_status !== "ready" && row.concepts_status === "ready") router.refresh();
-          setSources((list) =>
-            list.some((s) => s.id === row.id)
-              ? list.map((s) => (s.id === row.id ? { ...s, ...row } : s))
-              : [row, ...list],
-          );
-        },
-      )
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    void (async () => {
+      // Join with the learner's token, or RLS hides every change from this channel.
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (cancelled) return;
+      channel = supabase
+        .channel(`sources:${spaceId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "sources",
+            filter: `space_id=eq.${spaceId}`,
+          },
+          (payload) => {
+            if (payload.eventType === "DELETE") {
+              const id = (payload.old as Partial<SourceRow>).id;
+              setSources((list) => list.filter((s) => s.id !== id));
+              return;
+            }
+            const row = payload.new as SourceRow;
+            const previous = sourcesRef.current.find((s) => s.id === row.id);
+            if (previous && previous.status !== row.status) {
+              if (row.status === "ready") setAnnouncement(`${row.title} is ready.`);
+              if (row.status === "failed") setAnnouncement(`${row.title} couldn't be processed.`);
+            }
+            // New concepts to review: reload the server-rendered concept list.
+            if (previous && previous.concepts_status !== "ready" && row.concepts_status === "ready") router.refresh();
+            setSources((list) =>
+              list.some((s) => s.id === row.id)
+                ? list.map((s) => (s.id === row.id ? { ...s, ...row } : s))
+                : [row, ...list],
+            );
+          },
+        )
+        // Changes made before the subscription was live are not replayed: resync once it is.
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") router.refresh();
+        });
+    })();
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [spaceId, router]);
+
+  // Safety net if Realtime is unavailable: re-read slowly while anything is still processing.
+  const processing = sources.some(
+    (s) =>
+      s.status === "pending" ||
+      s.status === "processing" ||
+      (s.status === "ready" && (s.concepts_status === "pending" || s.concepts_status === "processing")),
+  );
+  useEffect(() => {
+    if (!processing) return;
+    const timer = window.setInterval(() => router.refresh(), 15_000);
+    return () => window.clearInterval(timer);
+  }, [processing, router]);
 
   const update = (key: string, patch: Partial<UploadItem>) =>
     setUploads((list) => list.map((u) => (u.key === key ? { ...u, ...patch } : u)));
@@ -329,7 +355,7 @@ function SourceItem({ spaceId, source }: { spaceId: string; source: SourceSummar
     kindLabel,
     formatBytes(source.size_bytes),
     source.page_count ? `${source.page_count} pages` : null,
-    source.status === "ready" ? `${source.chunk_count} passages` : null,
+    source.status === "ready" ? `${source.chunk_count} ${source.chunk_count === 1 ? "passage" : "passages"}` : null,
   ].filter(Boolean);
 
   return (

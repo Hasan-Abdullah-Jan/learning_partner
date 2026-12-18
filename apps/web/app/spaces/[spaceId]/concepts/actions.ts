@@ -86,6 +86,41 @@ export async function editConcept(
   return { status: "saved" };
 }
 
+/** FR-MAST-10: the learner adds a concept the suggestions missed (or when AI is unavailable). */
+export async function addConcept(
+  spaceId: string,
+  _prev: ConceptEditState,
+  formData: FormData,
+): Promise<ConceptEditState> {
+  const userId = await requireUserId();
+  const parsed = conceptEditSchema.safeParse({
+    name: formData.get("name") ?? "",
+    definition: formData.get("definition") ?? undefined,
+    importance: formData.get("importance") ?? "supporting",
+    examCritical: formData.get("examCritical"),
+  });
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    return { status: "error", fieldErrors };
+  }
+  if (!uuid.safeParse(spaceId).success) return { status: "error", message: "This Space doesn't exist." };
+  const { name, definition, importance, examCritical } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.from("concepts").insert({
+    user_id: userId,
+    space_id: spaceId,
+    name,
+    definition: definition ?? null,
+    importance: IMPORTANCE_VALUE[importance],
+    exam_critical: examCritical,
+    status: "accepted",
+  });
+  if (error) return { status: "error", message: "We couldn't add this concept." };
+  refresh();
+  return { status: "saved" };
+}
+
 /** Quick toggle for exam-critical concepts (FR-SPACE-04 / FR-MAST-10). */
 export async function setExamCritical(conceptId: string, examCritical: boolean): Promise<ConceptResult> {
   await requireUserId();

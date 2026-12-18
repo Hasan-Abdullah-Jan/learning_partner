@@ -59,7 +59,7 @@ async function SourceReader({ params }: { params: PageProps<"/spaces/[spaceId]/s
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">{source.title}</h1>
         <p className="text-sm text-muted-foreground">
-          {chunks.length} passages
+          {chunks.length} {chunks.length === 1 ? "passage" : "passages"}
           {source.page_count ? ` · ${source.page_count} pages` : ""}
         </p>
       </header>
