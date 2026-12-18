@@ -8,12 +8,18 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:retrieval": "tsx --env-file-if-exists=.env.local evals/retrieval.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "docx": "^9.18.0",
     "typescript": "^5",
-    "vitest": "^4"
+    "vitest": "^4",
+    "@lp/ingestion": "workspace:*",
+    "pg": "^8.23.1",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

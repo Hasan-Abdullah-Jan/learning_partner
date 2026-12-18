@@ -102,7 +102,8 @@ const PAGE_NUMBER = /^(page\s+)?\d{1,4}(\s*(of|\/)\s*\d{1,4})?$/i;
 /** Drops page numbers and lines repeated at the top or bottom of most pages. */
 function removeRunningLines(pages: Line[][]): Line[][] {
   const edgeCounts = new Map<string, number>();
-  const key = (l: Line) => l.text.toLowerCase().replace(/\d+/g, "#");
+  // Size is part of the key: a title repeated in a small running header is not itself running.
+  const key = (l: Line) => `${Math.round(l.size)}|${l.text.toLowerCase().replace(/\d+/g, "#")}`;
   for (const lines of pages) {
     const edges = new Set([lines[0], lines[1], lines.at(-1), lines.at(-2)].filter(Boolean).map((l) => key(l!)));
     for (const k of edges) edgeCounts.set(k, (edgeCounts.get(k) ?? 0) + 1);
@@ -135,6 +136,16 @@ function toBlocks(lines: Line[]): Block[] {
   );
   const levelOf = (l: Line) => Math.min(3, headingSizes.indexOf(Math.round(l.size * 2) / 2) + 1);
 
+  // A line-end hyphen is usually a soft break ("estima-" + "tor"), but some are real ("F-" +
+  // "statistic"). Keep it when the hyphenated word appears unbroken elsewhere in the document, or
+  // when the prefix is a single capital letter (F-test, X-ray, T-cell).
+  const hyphenatedWords = new Set(lines.flatMap((l) => l.text.toLowerCase().match(/[a-z]+-[a-z]+/g) ?? []));
+  const keepsHyphen = (before: string, after: string) => {
+    const prefix = before.match(/([A-Za-z]+)-$/)?.[1] ?? "";
+    const suffix = after.match(/^[a-z]+/)?.[0] ?? "";
+    return /^[A-Z]$/.test(prefix) || hyphenatedWords.has(`${prefix}-${suffix}`.toLowerCase());
+  };
+
   const blocks: Block[] = [];
   let para: Line[] = [];
   const flush = () => {
@@ -142,7 +153,9 @@ function toBlocks(lines: Line[]): Block[] {
     let text = "";
     for (const l of para) {
       if (!text) text = l.text;
-      else if (/[A-Za-z]-$/.test(text) && /^[a-z]/.test(l.text)) text = text.slice(0, -1) + l.text;
+      else if (/[A-Za-z]-$/.test(text) && /^[a-z]/.test(l.text)) {
+        text = keepsHyphen(text, l.text) ? text + l.text : text.slice(0, -1) + l.text;
+      }
       else text += " " + l.text;
     }
     blocks.push({ kind: "paragraph", text, page: para[0]!.page, pageEnd: para.at(-1)!.page });

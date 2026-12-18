@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC0-1.0. Written for this project; no third-party text.",
+  "documents": [
+    {
+      "id": "cellular-respiration",
+      "title": "Cellular Respiration",
+      "domain": "biology",
+      "format": "markdown",
+      "file": "cellular-respiration.md"
+    },
+    { "id": "photosynthesis", "title": "Photosynthesis", "domain": "biology", "format": "docx", "file": "photosynthesis.docx" },
+    {
+      "id": "instrumental-variables",
+      "title": "Instrumental Variables",
+      "domain": "economics",
+      "format": "pdf",
+      "file": "instrumental-variables.pdf"
+    },
+    {
+      "id": "price-elasticity",
+      "title": "Price Elasticity of Demand",
+      "domain": "economics",
+      "format": "markdown",
+      "file": "price-elasticity.md"
+    },
+    {
+      "id": "hanseatic-league",
+      "title": "The Hanseatic League",
+      "domain": "history",
+      "format": "pdf",
+      "file": "hanseatic-league.pdf"
+    }
+  ]
+}

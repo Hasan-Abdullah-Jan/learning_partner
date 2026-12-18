@@ -203,3 +203,8 @@ export function contextHeader(title: string, headingPath: string[]): string {
   if (parts.length > 1 && parts[0]!.toLowerCase() === parts[1]!.toLowerCase()) parts.splice(1, 1);
   return parts.join(" › ");
 }
+
+/** The text that is embedded for a chunk: its context header, then its content (PRD §18.5 step 3). */
+export function embeddingInput(header: string, content: string): string {
+  return header ? `${header}\n\n${content}` : content;
+}

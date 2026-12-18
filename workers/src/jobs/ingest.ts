@@ -2,6 +2,7 @@ import { AiNotConfiguredError } from "@lp/ai";
 import {
   chunkBlocks,
   contentMatchesKind,
+  embeddingInput,
   contextHeader,
   FILE_KINDS,
   parseFile,
@@ -75,7 +76,7 @@ export async function runIngest(ctx: WorkerContext, msg: IngestMessage): Promise
   try {
     ({ vectors } = await ctx.gateway.embed(
       "ingest.embedChunks",
-      chunks.map((c, i) => `${headers[i]}\n\n${c.content}`),
+      chunks.map((c, i) => embeddingInput(headers[i]!, c.content)),
       { userId: source.user_id },
     ));
   } catch (error) {

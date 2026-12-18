@@ -65,3 +65,9 @@ jobs:
       - run: pnpm --filter worker test
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      # Golden-set retrieval report (PRD §22). Not a gate here: CI has no embedding key, and the
+      # local embedder only measures the keyword side of hybrid search.
+      - run: pnpm --filter @lp/ai eval:retrieval
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          AI_EMBED_PROVIDER: local

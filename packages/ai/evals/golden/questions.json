@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "notes": "evidence: verbatim quotes (single sentences or parts of one) from the documents that answer the question. A retrieved passage is relevant when it contains one of them. type: fact = look-up; concept = explanation; paraphrase = few words shared with the text; multi = needs several passages; unanswerable = not covered by any document (the companion must say so, PRD §22 Honesty).",
+  "questions": [
+    {
+      "id": "resp-01",
+      "doc": "cellular-respiration",
+      "type": "fact",
+      "question": "Where in the cell does glycolysis happen?",
+      "evidence": ["Glycolysis is the first stage and takes place in the cytoplasm, outside the mitochondria."],
+      "answer": "In the cytoplasm, outside the mitochondria."
+    },
+    {
+      "id": "resp-02",
+      "doc": "cellular-respiration",
+      "type": "fact",
+      "question": "What is the net ATP and NADH yield of glycolysis per glucose?",
+      "evidence": ["The net yield of glycolysis is therefore two ATP and two NADH per glucose molecule."],
+      "answer": "Two ATP and two NADH."
+    },
+    {
+      "id": "resp-03",
+      "doc": "cellular-respiration",
+      "type": "concept",
+      "question": "Why does respiration release energy in many small steps instead of all at once?",
+      "evidence": ["Respiration breaks the oxidation into many small steps, each catalysed by an enzyme, so that energy is released in manageable packets."],
+      "answer": "So the energy comes out in manageable packets the cell can capture as ATP or in NADH and FADH2, rather than being lost as heat and light."
+    },
+    {
+      "id": "resp-04",
+      "doc": "cellular-respiration",
+      "type": "fact",
+      "question": "What does each turn of the Krebs cycle produce?",
+      "evidence": ["Each turn of the cycle produces three NADH, one FADH2, one ATP (or the equivalent GTP) and two molecules of carbon dioxide."],
+      "answer": "Three NADH, one FADH2, one ATP or GTP and two CO2."
+    },
+    {
+      "id": "resp-05",
+      "doc": "cellular-respiration",
+      "type": "paraphrase",
+      "question": "Why is cyanide lethal to cells?",
+      "evidence": ["it binds to Complex IV and halts the flow of electrons"],
+      "answer": "It binds Complex IV, stopping electron flow so the cell can no longer make ATP by oxidative phosphorylation."
+    },
+    {
+      "id": "resp-06",
+      "doc": "cellular-respiration",
+      "type": "paraphrase",
+      "question": "How do newborn babies stay warm using their fat tissue?",
+      "evidence": ["It contains an uncoupling protein, thermogenin, which lets protons leak back into the matrix without passing through ATP synthase."],
+      "answer": "Brown fat's thermogenin lets protons leak back without making ATP, so the gradient's energy is released as heat."
+    },
+    {
+      "id": "resp-07",
+      "doc": "cellular-respiration",
+      "type": "fact",
+      "question": "How many ATP does one glucose molecule yield according to modern estimates?",
+      "evidence": ["Modern measurements give a lower figure of about 30 to 32 ATP"],
+      "answer": "About 30 to 32 ATP (older textbooks say 36 to 38)."
+    },
+    {
+      "id": "resp-08",
+      "doc": "cellular-respiration",
+      "type": "concept",
+      "question": "What problem does fermentation solve when oxygen is absent?",
+      "evidence": ["regenerating NAD+ so that glycolysis can keep producing its two ATP"],
+      "answer": "It regenerates NAD+ from NADH so glycolysis can continue making two ATP per glucose."
+    },
+    {
+      "id": "resp-09",
+      "doc": "cellular-respiration",
+      "type": "fact",
+      "question": "Which enzyme controls the rate of glycolysis and what regulates it?",
+      "evidence": ["The enzyme phosphofructokinase controls the pace of glycolysis."],
+      "answer": "Phosphofructokinase; inhibited by plentiful ATP and activated by ADP and AMP."
+    },
+    {
+      "id": "resp-10",
+      "doc": "cellular-respiration",
+      "type": "multi",
+      "question": "Trace the carbon atoms of glucose: at which stages are they released as carbon dioxide?",
+      "evidence": [
+        "removes one carbon atom from each pyruvate as carbon dioxide",
+        "By the end of the citric acid cycle, all six carbon atoms of the original glucose have been released as carbon dioxide."
+      ],
+      "answer": "Two leave during pyruvate oxidation and the remaining four in the citric acid cycle."
+    },
+    {
+      "id": "photo-01",
+      "doc": "photosynthesis",
+      "type": "fact",
+      "question": "Where do the light-dependent reactions and the Calvin cycle take place?",
+      "evidence": ["The light-dependent reactions happen in the thylakoid membranes and convert light energy into chemical energy in the form of ATP and NADPH."],
+      "answer": "Light reactions in the thylakoid membranes; the Calvin cycle in the stroma."
+    },
+    {
+      "id": "photo-02",
+      "doc": "photosynthesis",
+      "type": "paraphrase",
+      "question": "Why do leaves turn yellow and orange in autumn?",
+      "evidence": ["the yellow and orange carotenoids that were present all along become visible"],
+      "answer": "Chlorophyll breaks down, revealing carotenoids that were there all along."
+    },
+    {
+      "id": "photo-03",
+      "doc": "photosynthesis",
+      "type": "fact",
+      "question": "Where does the oxygen released by photosynthesis come from?",
+      "evidence": ["This water-splitting step releases oxygen gas as a by-product and adds protons to the inside of the thylakoid."],
+      "answer": "From splitting water at photosystem II."
+    },
+    {
+      "id": "photo-04",
+      "doc": "photosynthesis",
+      "type": "fact",
+      "question": "Which enzyme reduces NADP+ to NADPH?",
+      "evidence": ["Finally the enzyme ferredoxin-NADP+ reductase uses these electrons to reduce NADP+ to NADPH."],
+      "answer": "Ferredoxin-NADP+ reductase."
+    },
+    {
+      "id": "photo-05",
+      "doc": "photosynthesis",
+      "type": "fact",
+      "question": "What are the three phases of the Calvin cycle?",
+      "evidence": ["The Calvin cycle has three phases: carbon fixation, reduction and regeneration."],
+      "answer": "Carbon fixation, reduction and regeneration."
+    },
+    {
+      "id": "photo-06",
+      "doc": "photosynthesis",
+      "type": "fact",
+      "question": "How much ATP and NADPH does the Calvin cycle use to make one net G3P?",
+      "evidence": ["the cycle produces one net molecule of G3P and consumes nine ATP and six NADPH"],
+      "answer": "Nine ATP and six NADPH per three CO2 fixed."
+    },
+    {
+      "id": "photo-07",
+      "doc": "photosynthesis",
+      "type": "concept",
+      "question": "Why is photorespiration worse on hot, dry days?",
+      "evidence": ["Carbon dioxide inside the leaf then runs low while oxygen from the light reactions builds up, so Rubisco binds oxygen more often."],
+      "answer": "Closed stomata let CO2 run low and oxygen build up, so Rubisco binds oxygen more often."
+    },
+    {
+      "id": "photo-08",
+      "doc": "photosynthesis",
+      "type": "concept",
+      "question": "How do C4 plants and CAM plants differ in the way they avoid photorespiration?",
+      "evidence": ["The two steps are separated in space.", "CAM plants, such as pineapples and many cacti, separate the steps in time instead."],
+      "answer": "C4 plants separate CO2 capture and the Calvin cycle in different cells; CAM plants separate them between night and day."
+    },
+    {
+      "id": "photo-09",
+      "doc": "photosynthesis",
+      "type": "paraphrase",
+      "question": "Why do growers pump extra CO2 into their glasshouses?",
+      "evidence": ["Commercial greenhouses often add carbon dioxide to the air to raise crop yields when light and temperature are already favourable."],
+      "answer": "When light and temperature are favourable, CO2 is the limiting factor, so adding it raises yields."
+    },
+    {
+      "id": "photo-10",
+      "doc": "photosynthesis",
+      "type": "multi",
+      "question": "Compare how ATP synthase is driven in chloroplasts and in mitochondria.",
+      "evidence": [
+        "In chloroplasts, though, protons flow from the thylakoid space out into the stroma, and the process is called photophosphorylation because the energy for the gradient comes from light.",
+        "As protons flow back into the matrix through ATP synthase, part of the enzyme rotates like a turbine"
+      ],
+      "answer": "Both use a proton gradient; in chloroplasts light builds it and protons flow from the thylakoid into the stroma, in mitochondria electron transport builds it and protons flow back into the matrix."
+    },
+    {
+      "id": "iv-01",
+      "doc": "instrumental-variables",
+      "type": "fact",
+      "question": "What are the three classic sources of endogeneity?",
+      "evidence": ["Endogeneity has three classic sources: omitted variables, such as unmeasured ability; measurement error in the explanatory variable; and simultaneity"],
+      "answer": "Omitted variables, measurement error and simultaneity."
+    },
+    {
+      "id": "iv-02",
+      "doc": "instrumental-variables",
+      "type": "fact",
+      "question": "What two conditions must a valid instrument satisfy?",
+      "evidence": [
+        "The first is relevance: the instrument must be correlated with the endogenous variable.",
+        "The second is exogeneity, often stated as the exclusion restriction"
+      ],
+      "answer": "Relevance and exogeneity (the exclusion restriction)."
+    },
+    {
+      "id": "iv-03",
+      "doc": "instrumental-variables",
+      "type": "concept",
+      "question": "Can the exclusion restriction be tested with one instrument?",
+      "evidence": ["This condition cannot be tested directly when there is just one instrument for one endogenous variable."],
+      "answer": "No; it has to be argued with economic reasoning about how the instrument arose."
+    },
+    {
+      "id": "iv-04",
+      "doc": "instrumental-variables",
+      "type": "fact",
+      "question": "What happens in the first stage of 2SLS?",
+      "evidence": ["In the first stage, the endogenous variable is regressed on the instrument and all exogenous control variables, and the fitted values are saved."],
+      "answer": "Regress the endogenous variable on the instrument and controls and keep the fitted values."
+    },
+    {
+      "id": "iv-05",
+      "doc": "instrumental-variables",
+      "type": "paraphrase",
+      "question": "If I run the second stage manually in ordinary regression software, what goes wrong?",
+      "evidence": ["Running the second stage by hand with ordinary regression software gives the right coefficient but the wrong standard errors"],
+      "answer": "The coefficient is right but the standard errors are wrong; use a dedicated IV command."
+    },
+    {
+      "id": "iv-06",
+      "doc": "instrumental-variables",
+      "type": "fact",
+      "question": "What first-stage F-statistic signals a weak instrument?",
+      "evidence": ["treats a first-stage F-statistic below 10 as a warning sign of weak instruments"],
+      "answer": "Below 10 by the Staiger–Stock rule of thumb, though higher thresholds may be needed."
+    },
+    {
+      "id": "iv-07",
+      "doc": "instrumental-variables",
+      "type": "concept",
+      "question": "Does passing a Sargan or Hansen J test prove the instruments are valid?",
+      "evidence": ["Passing an overidentification test is weak evidence of validity."],
+      "answer": "No; instruments that are all invalid in the same direction can agree and still be wrong."
+    },
+    {
+      "id": "iv-08",
+      "doc": "instrumental-variables",
+      "type": "concept",
+      "question": "Whose treatment effect does IV estimate when effects differ across people?",
+      "evidence": ["IV estimates the local average treatment effect, or LATE: the average effect for compliers."],
+      "answer": "The local average treatment effect for compliers, whose treatment the instrument changes."
+    },
+    {
+      "id": "iv-09",
+      "doc": "instrumental-variables",
+      "type": "fact",
+      "question": "What instrument did Angrist and Krueger use for schooling?",
+      "evidence": ["Angrist and Krueger used quarter of birth as an instrument for years of schooling."],
+      "answer": "Quarter of birth."
+    },
+    {
+      "id": "iv-10",
+      "doc": "instrumental-variables",
+      "type": "paraphrase",
+      "question": "How could weather help me estimate a demand curve?",
+      "evidence": ["a supply shifter such as weather that affects the cost of production can serve as an instrument for price when estimating the demand curve"],
+      "answer": "Weather shifts supply along a stable demand curve, so it can instrument for price."
+    },
+    {
+      "id": "elas-01",
+      "doc": "price-elasticity",
+      "type": "fact",
+      "question": "How is price elasticity of demand defined?",
+      "evidence": ["The price elasticity of demand is the percentage change in quantity demanded divided by the percentage change in price."],
+      "answer": "Percentage change in quantity demanded divided by percentage change in price."
+    },
+    {
+      "id": "elas-02",
+      "doc": "price-elasticity",
+      "type": "concept",
+      "question": "Why use the midpoint formula?",
+      "evidence": ["The midpoint method avoids this asymmetry by dividing each change by the average of the two values rather than by the starting value."],
+      "answer": "It gives the same answer whichever point you start from, by dividing by the average of the two values."
+    },
+    {
+      "id": "elas-03",
+      "doc": "price-elasticity",
+      "type": "fact",
+      "question": "What does a vertical demand curve mean?",
+      "evidence": ["Perfectly inelastic demand has an elasticity of zero and is drawn as a vertical demand curve"],
+      "answer": "Perfectly inelastic demand: buyers purchase the same quantity at any price."
+    },
+    {
+      "id": "elas-04",
+      "doc": "price-elasticity",
+      "type": "concept",
+      "question": "Is elasticity the same as the slope of the demand curve?",
+      "evidence": ["Elasticity is not the same thing as slope."],
+      "answer": "No; along a straight line the slope is constant but elasticity varies, elastic at high prices and inelastic at low prices."
+    },
+    {
+      "id": "elas-05",
+      "doc": "price-elasticity",
+      "type": "fact",
+      "question": "What is the most important determinant of price elasticity?",
+      "evidence": ["The most important determinant is the availability of close substitutes."],
+      "answer": "The availability of close substitutes."
+    },
+    {
+      "id": "elas-06",
+      "doc": "price-elasticity",
+      "type": "paraphrase",
+      "question": "Why do drivers cut their fuel use more after a few years of high petrol prices than straight away?",
+      "evidence": ["Demand usually becomes more elastic as the time horizon lengthens"],
+      "answer": "Over time people find substitutes and change habits, e.g. buying efficient cars, so demand becomes more elastic."
+    },
+    {
+      "id": "elas-07",
+      "doc": "price-elasticity",
+      "type": "concept",
+      "question": "If demand is inelastic, what happens to revenue when the price goes up?",
+      "evidence": ["When demand is inelastic, a price increase raises total revenue"],
+      "answer": "Total revenue rises."
+    },
+    {
+      "id": "elas-08",
+      "doc": "price-elasticity",
+      "type": "paraphrase",
+      "question": "Why might a great harvest leave farmers poorer?",
+      "evidence": ["This explains why farmers as a group can be worse off after a bumper harvest."],
+      "answer": "Food demand is inelastic, so prices fall proportionally more than quantity rises and revenue drops."
+    },
+    {
+      "id": "elas-09",
+      "doc": "price-elasticity",
+      "type": "fact",
+      "question": "What sign does the cross-price elasticity have for complements?",
+      "evidence": ["It is positive for substitutes, such as tea and coffee, and negative for complements, such as printers and ink cartridges."],
+      "answer": "Negative."
+    },
+    {
+      "id": "elas-10",
+      "doc": "price-elasticity",
+      "type": "concept",
+      "question": "Who bears most of a tax burden?",
+      "evidence": ["The side of the market that is less elastic bears the larger share of the tax"],
+      "answer": "The less elastic side of the market, whoever legally pays."
+    },
+    {
+      "id": "hansa-01",
+      "doc": "hanseatic-league",
+      "type": "fact",
+      "question": "What did the word Hansa originally mean?",
+      "evidence": ["The word Hansa originally meant a group or company of travelling merchants."],
+      "answer": "A group or company of travelling merchants."
+    },
+    {
+      "id": "hansa-02",
+      "doc": "hanseatic-league",
+      "type": "fact",
+      "question": "When and where did the first general Hanseatic Diet meet?",
+      "evidence": ["The first general Diet met in Lübeck in 1356"],
+      "answer": "In Lübeck in 1356."
+    },
+    {
+      "id": "hansa-03",
+      "doc": "hanseatic-league",
+      "type": "concept",
+      "question": "How could the Diet enforce its decisions?",
+      "evidence": ["Its strongest weapon was the trade embargo"],
+      "answer": "It couldn't compel members; it relied on embargoes and expelling towns from Hanseatic privileges."
+    },
+    {
+      "id": "hansa-04",
+      "doc": "hanseatic-league",
+      "type": "fact",
+      "question": "Where were the four main Kontore?",
+      "evidence": ["These were in London, Bruges, Bergen and Novgorod."],
+      "answer": "London, Bruges, Bergen and Novgorod."
+    },
+    {
+      "id": "hansa-05",
+      "doc": "hanseatic-league",
+      "type": "paraphrase",
+      "question": "What was the Hansa's trading base in London called?",
+      "evidence": ["The London Kontor was known as the Steelyard and stood on the north bank of the Thames."],
+      "answer": "The Steelyard."
+    },
+    {
+      "id": "hansa-06",
+      "doc": "hanseatic-league",
+      "type": "fact",
+      "question": "What kind of ship did Hanseatic merchants typically use?",
+      "evidence": ["The typical Hanseatic ship was the cog, a sturdy single-masted vessel with a flat bottom and high sides."],
+      "answer": "The cog."
+    },
+    {
+      "id": "hansa-07",
+      "doc": "hanseatic-league",
+      "type": "paraphrase",
+      "question": "Why was preserved fish in such demand in medieval Catholic Europe?",
+      "evidence": ["Salted herring and stockfish were in steady demand in Catholic Europe, where meat was forbidden on many fast days."],
+      "answer": "Meat was forbidden on many fast days."
+    },
+    {
+      "id": "hansa-08",
+      "doc": "hanseatic-league",
+      "type": "fact",
+      "question": "What did the Peace of Stralsund give the Hanseatic towns?",
+      "evidence": ["The towns gained confirmation of their trading privileges, control of fortresses along the coast of Scania for fifteen years, and a say in the choice of the next Danish king."],
+      "answer": "Confirmed privileges, Scanian fortresses for fifteen years and a say in choosing the next Danish king."
+    },
+    {
+      "id": "hansa-09",
+      "doc": "hanseatic-league",
+      "type": "multi",
+      "question": "List the main reasons for the decline of the Hanseatic League and two specific closures.",
+      "evidence": [
+        "Strong territorial states emerged in northern Europe",
+        "In 1494 Ivan III of Moscow closed the Kontor in Novgorod."
+      ],
+      "answer": "Rising territorial states, Dutch and English competition and the shift to Atlantic trade; Novgorod closed in 1494 and the Steelyard in 1598."
+    },
+    {
+      "id": "hansa-10",
+      "doc": "hanseatic-league",
+      "type": "paraphrase",
+      "question": "What do the letters HH on Hamburg car registrations mean?",
+      "evidence": ["the abbreviation HH on Hamburg's car number plates stands for Hansestadt Hamburg"],
+      "answer": "Hansestadt Hamburg, the Hanseatic City of Hamburg."
+    },
+    {
+      "id": "none-01",
+      "doc": "cellular-respiration",
+      "type": "unanswerable",
+      "question": "How does the Cori cycle move lactate from muscle to the liver?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-02",
+      "doc": "cellular-respiration",
+      "type": "unanswerable",
+      "question": "What is the molecular weight of ATP?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-03",
+      "doc": "photosynthesis",
+      "type": "unanswerable",
+      "question": "Who discovered the Calvin cycle and in what year?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-04",
+      "doc": "photosynthesis",
+      "type": "unanswerable",
+      "question": "What percentage of sunlight energy does a typical crop convert into biomass?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-05",
+      "doc": "instrumental-variables",
+      "type": "unanswerable",
+      "question": "How do I implement IV with clustered standard errors in Stata?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-06",
+      "doc": "instrumental-variables",
+      "type": "unanswerable",
+      "question": "What estimate of the return to schooling did Card find?",
+      "evidence": [],
+      "answer": "Not covered by the sources (the notes describe Card's instrument, not his estimate)."
+    },
+    {
+      "id": "none-07",
+      "doc": "price-elasticity",
+      "type": "unanswerable",
+      "question": "What is the measured price elasticity of demand for cigarettes in the UK?",
+      "evidence": [],
+      "answer": "Not covered by the sources (they say only that demand is inelastic)."
+    },
+    {
+      "id": "none-08",
+      "doc": "price-elasticity",
+      "type": "unanswerable",
+      "question": "How is the price elasticity of supply calculated?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-09",
+      "doc": "hanseatic-league",
+      "type": "unanswerable",
+      "question": "How many ships did the Hanseatic fleet have at its peak?",
+      "evidence": [],
+      "answer": "Not covered by the sources."
+    },
+    {
+      "id": "none-10",
+      "doc": "hanseatic-league",
+      "type": "unanswerable",
+      "question": "Which towns attended the last Hanseatic Diet in 1669?",
+      "evidence": [],
+      "answer": "Not covered by the sources (they say only a handful attended)."
+    }
+  ]
+}
