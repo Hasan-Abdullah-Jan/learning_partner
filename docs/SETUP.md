@@ -28,15 +28,15 @@ pnpm dev                           # http://localhost:3000
 pnpm lint
 pnpm typecheck
 pnpm test                          # unit tests (Vitest)
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm db:test
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres pnpm db:test
 ```
 
-`pnpm db:test` needs any reachable PostgreSQL 15+ server, not the Supabase stack. For each test file it creates a fresh database, loads a minimal `auth` stub (`supabase/sql-tests/stub_auth.sql`) and every migration, and then runs:
+`pnpm db:test` needs a PostgreSQL server with the `vector` and `pgmq` extensions; the local Supabase database (`postgres://postgres:postgres@127.0.0.1:54322/postgres`) works. For each test file it creates a fresh database, loads a minimal `auth` stub (`supabase/sql-tests/stub_auth.sql`) and every migration, and then runs:
 
 - the RLS gate: every `public` table with a `user_id` column must have row-level security enabled;
 - the SQL tests in `supabase/sql-tests/*_test.sql`.
 
-It drops the databases it creates. CI runs the same steps (`.github/workflows/ci.yml`) against `postgres:17`.
+It drops the databases it creates. CI runs the same steps (`.github/workflows/ci.yml`) against `supabase/postgres` (the image `supabase start` runs), because the schema needs vector and pgmq.
 
 ## Hosted Supabase project
 

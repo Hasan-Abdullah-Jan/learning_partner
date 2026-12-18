@@ -39,7 +39,8 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:17
+        # Supabase's Postgres build: ships vector, pgmq and pg_trgm. Keep in step with `supabase start`.
+        image: supabase/postgres:17.12.0.009
         env:
           POSTGRES_PASSWORD: postgres
         ports:

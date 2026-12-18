@@ -84,10 +84,10 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
   const supabase = await createClient();
   const { error } = await supabase.rpc("complete_onboarding", {
     p_timezone: timezone,
-    p_companion_name: input.companionName ?? null,
-    p_goal: input.goal ?? null,
-    p_space_title: spaceTitle ?? null,
-    p_deadline: deadline?.toISOString() ?? null,
+    p_companion_name: input.companionName,
+    p_goal: input.goal,
+    p_space_title: spaceTitle,
+    p_deadline: deadline?.toISOString(),
     p_assertions: assertions,
   });
 
