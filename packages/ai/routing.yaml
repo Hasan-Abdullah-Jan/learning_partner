@@ -1,0 +1,33 @@
+# AI routing (ADR-002). Every model call names a task; the task picks a tier; the tier
+# picks a primary model and a fallback. Provisional until the ADR-002 pilot eval: change
+# models here, never in code.
+#
+# Prices are USD per million tokens, used for ai_usage metering. Check them against each
+# provider's price list when the routing changes.
+
+tiers:
+  fast:
+    primary: anthropic/claude-haiku-5-5
+    fallback: anthropic/claude-sonnet-5-5
+  main:
+    primary: anthropic/claude-opus-5-5
+    fallback: anthropic/claude-sonnet-5-5
+  deep:
+    primary: anthropic/claude-opus-5-5
+    fallback: anthropic/claude-sonnet-5-5
+  embed:
+    primary: openai/text-embedding-3-small
+    dimensions: 1536
+
+tasks:
+  ingest.extractConcepts: main
+  ingest.embedChunks: embed
+  ingest.ocr: main
+
+models:
+  anthropic/claude-opus-5-5: { input: 4.0, output: 20.0, cachedInput: 0.2 }
+  anthropic/claude-sonnet-5-5: { input: 2.0, output: 10.0, cachedInput: 0.1 }
+  anthropic/claude-haiku-5-5: { input: 0.1, output: 0.5, cachedInput: 0.01 }
+  openai/text-embedding-3-small: { input: 0.02, output: 0 }
+  # Development only: deterministic lexical embeddings, no network, no cost (see providers/local-hash.ts).
+  local/hash-v1: { input: 0, output: 0 }

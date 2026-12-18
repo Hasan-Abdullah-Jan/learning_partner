@@ -1,0 +1,26 @@
+{
+  "name": "worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env.local src/main.ts",
+    "start": "tsx --env-file-if-exists=.env.local src/main.ts",
+    "drain": "tsx --env-file-if-exists=.env.local src/main.ts --drain",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lp/ai": "workspace:*",
+    "@lp/ingestion": "workspace:*",
+    "@supabase/supabase-js": "^2.120.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
