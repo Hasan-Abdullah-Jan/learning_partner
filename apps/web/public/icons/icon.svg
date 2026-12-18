@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Two overlapping circles: the learner and the companion, with shared understanding in between. -->
+  <rect width="512" height="512" rx="112" fill="#3b3f9e"/>
+  <circle cx="206" cy="256" r="118" fill="none" stroke="#fbfaf7" stroke-width="36"/>
+  <circle cx="306" cy="256" r="118" fill="none" stroke="#fbfaf7" stroke-width="36" opacity="0.6"/>
+</svg>

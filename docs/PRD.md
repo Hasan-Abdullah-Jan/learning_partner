@@ -1340,11 +1340,12 @@ learning_partner/
 │  │  └─ evals/                 # golden sets + runners
 │  ├─ mastery/                  # level rules, FSRS wrapper, scheduling (pure TS, fully unit-tested)
 │  ├─ ingestion/                # parsing, chunking, embedding jobs
-│  ├─ db/                       # schema, migrations, typed client, RLS policies
 │  └─ shared/                   # types, zod schemas, utils
 ├─ workers/                     # background job handlers
+├─ supabase/                    # migrations, RLS policies, auth email templates, sql-tests (see ADR-001)
 ├─ docs/
 │  ├─ PRD.md                    # this document
+│  ├─ SETUP.md                  # local development and deployment setup
 │  └─ adr/                      # architecture decision records
 └─ .github/workflows/           # CI: lint, typecheck, test, eval gates
 ```
@@ -2268,6 +2269,11 @@ A realistic plan for a small team (1–3 builders using AI coding tools). This p
 | 2026-12-18 | FSRS for memory modelling | SM-2; custom | Modern, open, well-validated | If retention targets are missed |
 | 2026-12-18 | Postgres (pgvector + tsvector) for hybrid search | Dedicated vector DB | One store, RLS, lower ops | > ~5M chunks or latency issues |
 | 2026-12-18 | No learning-style labels; evidence-based strategy bandit | Learning-style quiz | Principle 5; learning styles lack evidential support | — |
+| 2026-12-18 | Q1–Q6 provisionally set to their defaults (above) so Days 1–5 can proceed | Wait for founder sign-off | Defaults are reversible; none blocks scaffolding | Founder review of this PRD |
+| 2026-12-18 | ADR-001: pnpm workspaces monorepo | Single app; Turborepo/Nx | Module boundaries without build tooling | CI > 10 min |
+| 2026-12-18 | ADR-003: pgmq queues + Node worker (resolves Q3) | Hosted job runner; Vercel Cron | Fewer vendors; transactional enqueue | Complex workflows needed |
+| 2026-12-18 | ADR-004: Node parsing + vision-model OCR fallback | Python layout parser; managed doc-AI only | TypeScript-only start; pay for OCR only on scans | Parsing causes grounding failures |
+| 2026-12-18 | ADR-002 and ADR-005 proposed; model and embedding choices await the pilot eval (Q4) | — | Needs provider API keys | Before Days 11–17 (ADR-002), before Days 6–10 vectors (ADR-005) |
 
 ---
 
