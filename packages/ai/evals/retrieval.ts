@@ -108,7 +108,11 @@ async function main() {
 
     // Query as the learner: RLS applies exactly as in the app.
     await db.query("set local role authenticated");
-    await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: user, role: "authenticated" })]);
+    // Both forms: Supabase reads request.jwt.claims; the plain-Postgres auth stub in CI reads claim.sub.
+    await db.query("select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)", [
+      JSON.stringify({ sub: user, role: "authenticated" }),
+      user,
+    ]);
 
     for (const [i, q] of answerable.entries()) {
       const { rows } = await db.query<{ chunk_id: string }>(
