@@ -79,3 +79,12 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/lp_eval
           AI_EMBED_PROVIDER: local
+      # Grounding eval (PRD §22.3): every golden question through a full Companion turn. With the
+      # development stand-ins it gates the pipeline's guarantees (no invalid citation, quotation or
+      # uncited grounded claim shown; fabricated references = 0). Precision and faithfulness gates
+      # need a real model and the judge, so they run where the keys are configured.
+      - run: pnpm --filter @lp/ai eval:grounding --gate
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/lp_eval
+          AI_EMBED_PROVIDER: local
+          AI_TEXT_PROVIDER: local

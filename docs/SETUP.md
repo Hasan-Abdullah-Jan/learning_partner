@@ -37,6 +37,16 @@ pnpm --filter worker dev                     # or `start`; `drain` processes wha
 - **`AI_EMBED_PROVIDER=local`** swaps in a deterministic hash embedder (`local/hash-v1`) that needs no key or network. It is for local development and CI only: its retrieval quality is far below a real model. Never set it in production.
 - Status changes reach the browser over Supabase Realtime (`public.sources` is in the `supabase_realtime` publication), so the Space page updates without a reload.
 
+### Companion (ask questions about a Space)
+
+The Companion runs inside the web app at `/spaces/<id>/chat` ([ADR-006](adr/006-companion-turns-and-evidence.md)). It needs a text model and query embeddings in the **web app's** environment (`apps/web/.env.local`, or Vercel):
+
+- **Real models:** `ANTHROPIC_API_KEY` (answers, router, reranker, Citation Verifier) and `OPENAI_API_KEY` (query embeddings; must match the embedder the worker used for the Space's sources).
+- **No keys:** `AI_TEXT_PROVIDER=local` and `AI_EMBED_PROVIDER=local` switch to the development stand-ins. Answers are extractive copies of the best-matching sentences, marked in the app as "Development stand-in, not a real AI answer". Use them for local work, demos of the interface and CI only; never in production.
+- Without either, the chat page says the AI isn't set up and the composer is disabled.
+- **Budgets.** Each learner has a daily allowance (`budgets` in `packages/ai/routing.yaml`; $3.00 per UTC day). From 80% the gateway steps down a tier; at 100% the companion refuses politely until the next day. Usage is in `public.ai_usage`; feedback from "This is wrong" is in `public.feedback` (status `open`).
+- **Routing changes.** After editing `packages/ai/routing.yaml`, run `pnpm --filter @lp/ai gen:routing`; a unit test fails if you forget.
+
 ### Golden set and retrieval eval
 
 `packages/ai/evals/golden/` holds 5 documents across 3 domains and 60 questions with verbatim evidence ([README](../packages/ai/evals/golden/README.md)). The eval loads them into a rolled-back transaction and reports recall@k, MRR and hit@1/3 for `match_chunks`:
@@ -46,6 +56,16 @@ DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres AI_EMBED_PROV
 ```
 
 Flags: `--k 8` (default), `--json <file>`, and `--gate` to fail below the ADR-005 targets (use it with the real embedding model only). Drop `AI_EMBED_PROVIDER=local` and set `OPENAI_API_KEY` to measure the real embedding model. CI runs it with the local embedder as a report, not a gate.
+
+### Grounding eval
+
+Runs every golden question through a full Companion turn against the golden Space and reports the pipeline's guarantees (no invalid citation, unverified quotation or uncited "from your sources" claim shown; fabricated references), evidence recall, honesty on unanswerable questions, cost and latency:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres AI_EMBED_PROVIDER=local AI_TEXT_PROVIDER=local pnpm --filter @lp/ai eval:grounding
+```
+
+Flags: `--gate`, `--limit <n>`, `--json <file>`. With `ANTHROPIC_API_KEY` (and without `AI_TEXT_PROVIDER=local`), an entailment judge (task `eval.judge`) adds citation precision and faithfulness, and `--gate` enforces the PRD §22.3 thresholds (≥ 95% and ≥ 90%). A full run with real models makes about five model calls per question; the report prints the cost. CI runs it with the stand-ins and gates the invariants only.
 
 ### Checks
 
@@ -111,6 +131,8 @@ It drops the databases it creates. CI runs the same steps (`.github/workflows/ci
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key |
    | `NEXT_PUBLIC_SITE_URL` | the production origin; leave unset on Preview, so the preview's own URL is used |
    | `AUTH_GOOGLE_ENABLED` | `true` once Google sign-in is set up |
+   | `ANTHROPIC_API_KEY` | server-only: the Companion's model key |
+   | `OPENAI_API_KEY` | server-only: query embeddings (same model as the worker) |
 
 3. Every pull request then gets a preview deployment. Add the preview URL pattern to Supabase's redirect URLs (step 3 above), or sign-in links from previews will be refused.
 
@@ -132,8 +154,9 @@ The worker is a stateless Node process that needs `DATABASE_URL` (the hosted pro
 | `DATABASE_URL` | worker, evals | Postgres connection for the queue and the eval |
 | `SUPABASE_URL` | worker | Supabase API URL, for storage downloads |
 | `SUPABASE_SECRET_KEY` | worker | Server-only secret key. Never in the web app. |
-| `OPENAI_API_KEY` | worker | Embeddings |
-| `ANTHROPIC_API_KEY` | worker | Concept extraction and, later, the Companion |
-| `AI_EMBED_PROVIDER` | worker, evals | `local` for the offline dev embedder; unset in production |
+| `OPENAI_API_KEY` | web, worker, evals | Embeddings (sources in the worker, questions in the web app) |
+| `ANTHROPIC_API_KEY` | web, worker, evals | The Companion (web) and concept extraction (worker) |
+| `AI_EMBED_PROVIDER` | web, worker, evals | `local` for the offline dev embedder; unset in production |
+| `AI_TEXT_PROVIDER` | web, evals | `local` for the development stand-ins (no model); unset in production |
 
 Never commit `.env.local` or any secret. The repository ignores `.env*` except `.env.example`.

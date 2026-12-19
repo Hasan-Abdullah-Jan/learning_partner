@@ -112,7 +112,10 @@ function devTurn(request: ObjectRequest<unknown>): TurnOutput {
       score: overlap(query, body!),
     }),
   );
-  const ranked = passages.filter((p) => p.score >= 2).sort((a, b) => b.score - a.score);
+  // A passage matches when it shares at least half of the question's content words (and two or
+  // more), so a question the sources don't cover is not answered from a stray shared word.
+  const needed = Math.max(2, Math.ceil(new Set(query).size * 0.5));
+  const ranked = passages.filter((p) => p.score >= needed).sort((a, b) => b.score - a.score);
 
   if (ranked.length === 0) {
     return {

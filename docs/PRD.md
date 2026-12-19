@@ -2274,6 +2274,10 @@ A realistic plan for a small team (1–3 builders using AI coding tools). This p
 | 2026-12-18 | ADR-003: pgmq queues + Node worker (resolves Q3) | Hosted job runner; Vercel Cron | Fewer vendors; transactional enqueue | Complex workflows needed |
 | 2026-12-18 | ADR-004: Node parsing + vision-model OCR fallback | Python layout parser; managed doc-AI only | TypeScript-only start; pay for OCR only on scans | Parsing causes grounding failures |
 | 2026-12-18 | ADR-002 and ADR-005 proposed; model and embedding choices await the pilot eval (Q4) | — | Needs provider API keys | Before Days 11–17 (ADR-002), before Days 6–10 vectors (ADR-005) |
+| 2026-12-19 | ADR-006: Companion replies as streamed, labelled segments with deterministic citation and quote checks, then a fast-tier Citation Verifier | Inline markers in prose; two-pass draft then labeller | Labels and citations are data, checks are simple and always on; one generation pass | First-token latency or verifier agreement misses target |
+| 2026-12-19 | Daily AI allowance per learner: $3.00 (UTC day), degrade one tier at 80%, refuse at 100% (FR-OPS-02) | No cap; per-month cap | The PRD sets no figure; $3/day covers heavy study at main-tier prices and bounds abuse | After two weeks of real usage data, and with pricing (§23) |
+| 2026-12-19 | Days 11–17 built before the ADR-002 pilot eval: tiers use provisional models (fast: Haiku 5.5 → Sonnet 5.5; main/deep: Opus 5.5 → Sonnet 5.5) with server-side fallbacks | Wait for API keys | Routing is config; the grounding eval is ready to compare candidates | When keys are available: run the pilot and the judged grounding eval |
+| 2026-12-19 | Grounding gates in CI: pipeline invariants with development stand-ins; precision ≥ 95% and faithfulness ≥ 90% (§22.3) only with real models and the judge | Gate nothing until keys exist | Invariants protect the trust promise on every change today | When CI gets model keys |
 
 ---
 

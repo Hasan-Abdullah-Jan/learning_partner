@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval:retrieval": "tsx --env-file-if-exists=.env.local evals/retrieval.ts",
-    "gen:routing": "node scripts/gen-routing.mjs"
+    "gen:routing": "node scripts/gen-routing.mjs",
+    "eval:grounding": "tsx --env-file-if-exists=.env.local evals/grounding.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
