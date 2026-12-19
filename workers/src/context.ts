@@ -36,7 +36,7 @@ export function createContextFromEnv(): WorkerContext {
 
   return {
     db,
-    gateway: createGatewayFromEnv(meter),
+    gateway: createGatewayFromEnv({ meter }),
     async download(path) {
       const { data, error } = await storage.storage.from("sources").download(path);
       if (error || !data) throw new Error(`Storage download failed: ${error?.message ?? "no data"}`);

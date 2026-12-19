@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { createGatewayFromEnv } from "../src/gateway";
+import { createGatewayFromEnv } from "../src/env";
 import { QUESTION_TYPES, loadGoldenSet, matchesEvidence, type GoldenQuestion } from "./golden";
 
 const TARGETS = { recall: 0.85, mrr: 0.6 };

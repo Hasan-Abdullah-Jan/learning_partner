@@ -36,7 +36,7 @@ async function SpaceOverview({ params }: { params: PageProps<"/spaces/[spaceId]"
   const { spaceId } = await params;
   const { profile, space, supabase } = await requireSpace(spaceId, `/spaces/${spaceId}`);
 
-  const [sourcesResult, conceptsResult] = await Promise.all([
+  const [sourcesResult, conceptsResult, sessionsResult] = await Promise.all([
     supabase
       .from("sources")
       .select("id, title, kind, status, stage, error, size_bytes, page_count, chunk_count, concepts_status, created_at")
@@ -51,6 +51,12 @@ async function SpaceOverview({ params }: { params: PageProps<"/spaces/[spaceId]"
       .is("merged_into", null)
       .order("importance", { ascending: false })
       .order("name"),
+    supabase
+      .from("sessions")
+      .select("id, title, last_message_at")
+      .eq("space_id", space.id)
+      .order("last_message_at", { ascending: false })
+      .limit(5),
   ]);
   if (sourcesResult.error) throw new Error(`Could not load sources: ${sourcesResult.error.message}`);
   if (conceptsResult.error) throw new Error(`Could not load concepts: ${conceptsResult.error.message}`);
@@ -95,9 +101,14 @@ async function SpaceOverview({ params }: { params: PageProps<"/spaces/[spaceId]"
             </Link>
             <h1 className="text-3xl font-semibold tracking-tight">{space.title}</h1>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/spaces/${space.id}/settings`}>Settings</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild size="sm">
+              <Link href={`/spaces/${space.id}/chat`}>Ask the companion</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/spaces/${space.id}/settings`}>Settings</Link>
+            </Button>
+          </div>
         </div>
         {space.archived_at && (
           <p className="rounded-lg bg-muted px-3 py-2 text-sm">
@@ -139,11 +150,38 @@ async function SpaceOverview({ params }: { params: PageProps<"/spaces/[spaceId]"
             </CardDescription>
           </Card>
 
-          <Card className="space-y-2">
-            <CardTitle className="text-base">Recent sessions</CardTitle>
-            <CardDescription>
-              No sessions yet. Asking questions and practising arrive in the next release.
-            </CardDescription>
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base">Recent sessions</CardTitle>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/spaces/${space.id}/chat`}>Start a session</Link>
+              </Button>
+            </div>
+            {sessionsResult.data?.length ? (
+              <ul className="space-y-1">
+                {sessionsResult.data.map((s) => (
+                  <li key={s.id}>
+                    <Link
+                      href={`/spaces/${space.id}/chat?s=${s.id}`}
+                      className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-muted"
+                    >
+                      <span className="truncate">{s.title || "Untitled session"}</span>
+                      <time dateTime={s.last_message_at} className="shrink-0 text-xs text-muted-foreground">
+                        {new Date(s.last_message_at).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          timeZone: profile.timezone,
+                        })}
+                      </time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <CardDescription>
+                No sessions yet. Ask a question about your sources: every answer cites the passages it comes from.
+              </CardDescription>
+            )}
           </Card>
         </div>
       </div>

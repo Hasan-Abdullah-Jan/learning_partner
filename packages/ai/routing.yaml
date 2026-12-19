@@ -19,15 +19,39 @@ tiers:
     primary: openai/text-embedding-3-small
     dimensions: 1536
 
+# A task maps to a tier, optionally with an effort level (low | medium | high | xhigh | max).
 tasks:
   ingest.extractConcepts: main
   ingest.embedChunks: embed
   ingest.ocr: main
+  companion.route: { tier: fast, effort: low }
+  companion.embedQuery: embed
+  companion.rerank: { tier: fast, effort: low }
+  companion.turn: { tier: main, effort: medium }
+  companion.verify: { tier: fast, effort: low }
+  eval.judge: { tier: main, effort: high }
+
+# FR-OPS-02. Spend is summed from ai_usage for the learner's current UTC day. Past
+# degradeAtFraction of the budget, tiers move down as listed; at the budget, text tasks stop
+# with a friendly limit message. Embeddings are not limited (they cost fractions of a cent).
+budgets:
+  dailyUsdPerUser: 3.0
+  degradeAtFraction: 0.8
+  degradeTo: { deep: main, main: fast }
+
+# PRD §18.5 query-time retrieval. Candidates per query from hybrid search (RRF of vector and
+# keyword), then an optional fast-tier rerank down to `keep` passages for the turn.
+retrieval:
+  candidates: 30
+  rerank: true
+  keep: 8
 
 models:
   anthropic/claude-opus-5-5: { input: 4.0, output: 20.0, cachedInput: 0.2 }
   anthropic/claude-sonnet-5-5: { input: 2.0, output: 10.0, cachedInput: 0.1 }
   anthropic/claude-haiku-5-5: { input: 0.1, output: 0.5, cachedInput: 0.01 }
   openai/text-embedding-3-small: { input: 0.02, output: 0 }
-  # Development only: deterministic lexical embeddings, no network, no cost (see providers/local-hash.ts).
+  # Development only: deterministic lexical embeddings, no network, no cost (see providers/embeddings.ts).
   local/hash-v1: { input: 0, output: 0 }
+  # Development only: extractive stand-in for text tasks (AI_TEXT_PROVIDER=local, providers/local-text.ts).
+  local/dev-v1: { input: 0, output: 0 }

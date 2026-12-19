@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval:retrieval": "tsx --env-file-if-exists=.env.local evals/retrieval.ts"
+    "eval:retrieval": "tsx --env-file-if-exists=.env.local evals/retrieval.ts",
+    "gen:routing": "node scripts/gen-routing.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

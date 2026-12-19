@@ -9,15 +9,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json;
-          operationName?: string;
-          query?: string;
-          variables?: Json;
-        };
-        Returns: Json;
-      };
+      graphql: { Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;
@@ -332,7 +324,9 @@ export type Database = {
           kind: string;
           message_id: string | null;
           note: string | null;
+          reason: string | null;
           resolution: string | null;
+          status: string;
           user_id: string;
         };
         ComputedFields: never;
@@ -343,7 +337,9 @@ export type Database = {
           kind: string;
           message_id?: string | null;
           note?: string | null;
+          reason?: string | null;
           resolution?: string | null;
+          status?: string;
           user_id: string;
         };
         Update: {
@@ -353,7 +349,9 @@ export type Database = {
           kind?: string;
           message_id?: string | null;
           note?: string | null;
+          reason?: string | null;
           resolution?: string | null;
+          status?: string;
           user_id?: string;
         };
         Relationships: [
@@ -561,14 +559,19 @@ export type Database = {
           created_at: string;
           id: string;
           intent: string | null;
+          model: string | null;
           model_tier: string | null;
           prompt_version: string | null;
+          retrieval: Json | null;
           role: string;
           segments: Json | null;
           session_id: string;
           stance: string | null;
+          status: string;
           strategy: Json | null;
+          superseded_at: string | null;
           user_id: string;
+          verification: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -576,28 +579,38 @@ export type Database = {
           created_at?: string;
           id?: string;
           intent?: string | null;
+          model?: string | null;
           model_tier?: string | null;
           prompt_version?: string | null;
+          retrieval?: Json | null;
           role: string;
           segments?: Json | null;
           session_id: string;
           stance?: string | null;
+          status?: string;
           strategy?: Json | null;
+          superseded_at?: string | null;
           user_id: string;
+          verification?: string | null;
         };
         Update: {
           content?: string;
           created_at?: string;
           id?: string;
           intent?: string | null;
+          model?: string | null;
           model_tier?: string | null;
           prompt_version?: string | null;
+          retrieval?: Json | null;
           role?: string;
           segments?: Json | null;
           session_id?: string;
           stance?: string | null;
+          status?: string;
           strategy?: Json | null;
+          superseded_at?: string | null;
           user_id?: string;
+          verification?: string | null;
         };
         Relationships: [
           {
@@ -816,10 +829,13 @@ export type Database = {
           ended_at: string | null;
           id: string;
           incognito: boolean;
+          intent: string;
+          last_message_at: string;
           rolling_summary: string | null;
           space_id: string;
           started_at: string;
           summary: string | null;
+          title: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -828,10 +844,13 @@ export type Database = {
           ended_at?: string | null;
           id?: string;
           incognito?: boolean;
+          intent?: string;
+          last_message_at?: string;
           rolling_summary?: string | null;
           space_id: string;
           started_at?: string;
           summary?: string | null;
+          title?: string | null;
           user_id: string;
         };
         Update: {
@@ -839,10 +858,13 @@ export type Database = {
           ended_at?: string | null;
           id?: string;
           incognito?: boolean;
+          intent?: string;
+          last_message_at?: string;
           rolling_summary?: string | null;
           space_id?: string;
           started_at?: string;
           summary?: string | null;
+          title?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -1076,6 +1098,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      ai_spend_today: { Args: Record<PropertyKey, never>; Returns: number };
       complete_onboarding: {
         Args: {
           p_assertions?: Json;
@@ -1088,23 +1111,30 @@ export type Database = {
         Returns: string;
       };
       match_chunks: {
-        Args: {
-          p_k?: number;
-          p_query_embedding: string;
-          p_query_text: string;
-          p_space_id: string;
-        };
+        Args: { p_k?: number; p_query_embedding: string; p_query_text: string; p_space_id: string };
         Returns: {
           chunk_id: string;
           rrf_score: number;
         }[];
       };
-      merge_concepts: {
-        Args: { p_merge: string[]; p_target: string };
-        Returns: undefined;
-      };
+      merge_concepts: { Args: { p_merge: string[]; p_target: string }; Returns: undefined };
       owns_concept: { Args: { p_concept_id: string }; Returns: boolean };
       owns_space: { Args: { p_space_id: string }; Returns: boolean };
+      record_ai_usage: {
+        Args: {
+          p_cached_input_tokens: number;
+          p_cost_usd: number;
+          p_input_tokens: number;
+          p_latency_ms: number;
+          p_model: string;
+          p_output_tokens: number;
+          p_prompt_version: string;
+          p_status: string;
+          p_task: string;
+          p_tier: string;
+        };
+        Returns: undefined;
+      };
       register_source: {
         Args: {
           p_kind: string;
@@ -1118,6 +1148,24 @@ export type Database = {
         Returns: string;
       };
       reprocess_source: { Args: { p_source_id: string }; Returns: undefined };
+      save_companion_message: {
+        Args: {
+          p_citations: Json;
+          p_content: string;
+          p_intent: string;
+          p_message_id: string;
+          p_model: string;
+          p_model_tier: string;
+          p_prompt_version: string;
+          p_retrieval: Json;
+          p_segments: Json;
+          p_session_id: string;
+          p_stance: string;
+          p_status: string;
+          p_verification: string;
+        };
+        Returns: undefined;
+      };
       source_quota: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1127,6 +1175,27 @@ export type Database = {
           source_count: number;
           source_limit: number;
         }[];
+      };
+      supersede_last_turn: {
+        Args: { p_new_content?: string; p_session_id: string };
+        Returns: {
+          content: string;
+          message_id: string;
+        }[];
+      };
+      update_message_verification: {
+        Args: {
+          p_citations: Json;
+          p_message_id: string;
+          p_model?: string;
+          p_model_tier?: string;
+          p_prompt_version?: string;
+          p_retrieval?: Json;
+          p_segments: Json;
+          p_stance?: string;
+          p_verification: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -1151,9 +1220,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R;
@@ -1175,9 +1242,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
     }
@@ -1198,9 +1263,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
     }
@@ -1221,9 +1284,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
@@ -1237,9 +1298,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
